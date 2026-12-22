@@ -72,4 +72,14 @@ public class DuckService {
 
 		return toResponse(duck);
 	}
+	
+	@Transactional
+	public void deleteDuck(Integer id) {
+		log.info("Deleting duck: id={}", id);
+
+		Duck duck = duckRepository.findActiveForUpdate(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Duck not found"));
+
+		duck.markDeleted();
+	}
 }

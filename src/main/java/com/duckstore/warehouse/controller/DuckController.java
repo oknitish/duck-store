@@ -3,6 +3,7 @@ package com.duckstore.warehouse.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,5 +43,11 @@ public class DuckController {
 	public ResponseEntity<DuckResponse> updateDuck(@PathVariable Integer id,
 			@Valid @RequestBody UpdateDuckRequest request) {
 		return ResponseEntity.ok(duckService.updateDuck(id, request));
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deleteDuck(@PathVariable Integer id) {
+		duckService.deleteDuck(id);
+		return ResponseEntity.noContent().build();
 	}
 }
