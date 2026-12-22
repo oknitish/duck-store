@@ -3,6 +3,7 @@ package com.duckstore.warehouse.service;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.duckstore.warehouse.dto.AddDuckRequest;
 import com.duckstore.warehouse.dto.DuckResponse;
+import com.duckstore.warehouse.dto.UpdateDuckRequest;
 import com.duckstore.warehouse.entity.Duck;
 import com.duckstore.warehouse.repository.DuckRepository;
 
@@ -51,4 +53,23 @@ public class DuckService {
 	            duck.getPrice(), duck.getQuantity());
 	}
 	
+	@Transactional
+	public DuckResponse updateDuck(Integer id, UpdateDuckRequest request) {
+		log.info("Updating duck: id={}, price={}, quantity={}", id, request.price(), request.quantity());
+
+		Duck duck = duckRepository.findActiveForUpdate(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Duck not found"));
+
+		duck.updateInventory(request.price(), request.quantity());
+
+		try {
+			duckRepository.flush();
+		} catch (DataIntegrityViolationException ex) {
+			log.warn("Inventory constraint violation while updating duck: id={}", id);
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Duck update conflicts with inventory constraints",
+					ex);
+		}
+
+		return toResponse(duck);
+	}
 }
