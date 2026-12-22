@@ -1,26 +1,38 @@
 package com.duckstore.warehouse.controller;
 
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.duckstore.warehouse.dto.AddDuckRequest;
 import com.duckstore.warehouse.dto.DuckResponse;
 import com.duckstore.warehouse.service.DuckService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/ducks")
 @RequiredArgsConstructor
 public class DuckController {
 
-    private final DuckService duckService;
+	private final DuckService duckService;
 
-    @PostMapping
-    public ResponseEntity<DuckResponse> addDuck(
-            @Valid @RequestBody AddDuckRequest request) {
+	@PostMapping
+	public ResponseEntity<DuckResponse> addDuck(@Valid @RequestBody AddDuckRequest request) {
 
-        return ResponseEntity.ok(
-                duckService.addDuck(request)
-        );
-    }
+		return ResponseEntity.ok(duckService.addDuck(request));
+	}
+
+	@GetMapping
+	public ResponseEntity<List<DuckResponse>> getAllDucks(@RequestParam(defaultValue = "desc") String direction) {
+		return ResponseEntity.ok(duckService.getAllDucks(direction));
+	}
+
 }

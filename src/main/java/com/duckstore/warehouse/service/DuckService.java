@@ -1,52 +1,54 @@
 package com.duckstore.warehouse.service;
 
+import java.util.List;
+import java.util.Locale;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.duckstore.warehouse.dto.AddDuckRequest;
 import com.duckstore.warehouse.dto.DuckResponse;
 import com.duckstore.warehouse.entity.Duck;
 import com.duckstore.warehouse.repository.DuckRepository;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class DuckService {
+	private final DuckRepository duckRepository;
 
-    private final DuckRepository duckRepository;
+	@Transactional
+	public DuckResponse addDuck(AddDuckRequest request) {
+		log.info("Adding duck: color={}, size={}, quantity={}", request.color(), request.size(), request.quantity());
+		duckRepository.addOrMergeDuck(request.color().name(), request.size().name(), request.price(),
+				request.quantity());
+		Duck duck = duckRepository
+				.findByColorAndSizeAndPriceAndDeletedFalse(request.color(), request.size(), request.price())
+				.orElseThrow(() -> new IllegalStateException("Saved duck record not found"));
+		return toResponse(duck);
+	}
 
-    @Transactional
-    public DuckResponse addDuck(AddDuckRequest request) {
+	@Transactional(readOnly = true)
+	public List<DuckResponse> getAllDucks(String direction) {
+		log.debug("Fetching ducks with sort direction: {}", direction);
 
-        log.info("Adding duck: color={}, size={}, quantity={}",
-                request.color(),
-                request.size(),
-                request.quantity());
+		List<Duck> ducks = switch (direction.toLowerCase(Locale.ROOT)) {
+		case "asc" -> duckRepository.findAllByDeletedFalseOrderByQuantityAsc();
+		case "desc" -> duckRepository.findAllByDeletedFalseOrderByQuantityDesc();
+		default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sort direction");
+		};
 
-        duckRepository.addOrMergeDuck(
-                request.color().name(),
-                request.size().name(),
-                request.price(),
-                request.quantity()
-        );
-
-        Duck duck = duckRepository
-                .findByColorAndSizeAndPriceAndDeletedFalse(
-                        request.color(),
-                        request.size(),
-                        request.price()
-                )
-                .orElseThrow(() ->
-                        new IllegalStateException(
-                                "Saved duck record not found"));
-
-        return new DuckResponse(
-                duck.getId(),
-                duck.getColor(),
-                duck.getSize(),
-                duck.getPrice(),
-                duck.getQuantity()
-        );
-    }
+		return ducks.stream().map(this::toResponse).toList();
+	}
+	
+	private DuckResponse toResponse(Duck duck) {
+	    return new DuckResponse(duck.getId(), duck.getColor(), duck.getSize(),
+	            duck.getPrice(), duck.getQuantity());
+	}
+	
 }
