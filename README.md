@@ -1,10 +1,14 @@
-# My Duck Store
+﻿# My Duck Store
 
 A warehouse inventory UI and a backend-only order pricing API. Java 21, Spring Boot, MySQL and React with Material UI. The backend uses warehouse, store and common packages in a single application.
 
-## Local setup
+## Warehouse Inventory
 
-Clone the repository (GitHub access is required if it is private), then run the backend commands from the directory containing `pom.xml`.
+![Warehouse Inventory](docs/warehouse-inventory.png)
+
+## Local Setup
+
+Clone the repository and navigate to the project root containing `pom.xml`.
 
 ```bash
 git clone https://github.com/oknitish/duck-store.git
@@ -60,13 +64,13 @@ Base URL: `http://localhost:8081`. JSON request bodies use `Content-Type: applic
 | DELETE | /api/ducks/{id} | Logical deletion (204) |
 | POST | /api/orders/pricing | Calculate order pricing without reserving stock |
 
-Example inventory request — POST `/api/ducks`:
+Example inventory request â€” POST `/api/ducks`:
 
 ```json
 {"color":"Red","size":"XLarge","price":120.00,"quantity":250}
 ```
 
-Example pricing request after adding the inventory above — POST `/api/orders/pricing`:
+Example pricing request after adding the inventory above â€” POST `/api/orders/pricing`:
 
 ```json
 {"color":"Red","size":"XLarge","quantity":150,"country":"India","shippingMode":"AIR"}
@@ -82,7 +86,7 @@ Expected total on a fresh inventory containing only that matching record: USD 23
 - **Sorting:** Quantity ascending or descending; descending by default. Ties have no required ordering.
 - **Pricing source:** Select the lowest-priced active row that can supply the whole requested quantity, with ID as a deterministic secondary key. Different unit-price lots are not combined. If none can supply the quantity, return 409 when an active variant exists and 404 otherwise. Pricing is a quote only; it does not reserve or decrement stock.
 - **Packaging:** The Simple Factory creates an immutable packaging specification (package and protection materials). This is independent of persistence and pricing.
-- **Pricing:** The enum-backed Strategy encapsulates each shipping mode's cost and discount calculation. The calculator combines independent bulk, packaging, country and shipping adjustments. All percentages for bulk, packaging and destination are based on original quantity × unit price; the air discount applies only to the air charge. Country matching trims whitespace and ignores case; other names use the default 15% charge. Supported shipping mode values are AIR, LAND and SEA.
+- **Pricing:** The enum-backed Strategy encapsulates each shipping mode's cost and discount calculation. The calculator combines independent bulk, packaging, country and shipping adjustments. All percentages for bulk, packaging and destination are based on original quantity Ã— unit price; the air discount applies only to the air charge. Country matching trims whitespace and ignores case; other names use the default 15% charge. Supported shipping mode values are AIR, LAND and SEA.
 - **Money:** BigDecimal and DECIMAL(12,2) are used instead of floating point for exact USD cents. Each displayed component is rounded HALF_UP to two decimals before the total is summed, so the breakdown reconciles with the total. Discounts in bulkDiscount and shippingDiscount are positive and subtracted; packagingAdjustment is signed.
 - **Scope:** The warehouse has a UI; the Store is a single backend REST endpoint. No authentication, order persistence or extra modules are included because the exercise does not ask for them.
 
@@ -113,3 +117,4 @@ The suite covers all packaging and protection combinations, pricing rules and di
 Failures: 0. Errors: 0. All 12 integration cases were run with the MySQL tests enabled.
 
 See [TESTING.md](TESTING.md) for the complete integration test setup and execution commands. Do not use the regular warehouse database for integration testing.
+
