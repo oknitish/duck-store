@@ -39,7 +39,7 @@ Use a local MySQL user with the required permissions (CREATE, SELECT, INSERT, UP
 
 PowerShell:
 ```powershell
-$env:TEST_DB_USERNAME="root"
+$env:TEST_DB_USERNAME="your_mysql_username"
 $env:TEST_DB_PASSWORD="your_mysql_password"
 $env:DUCKSTORE_MYSQL_TEST="true"
 .\mvnw.cmd "-Dtest=WarehouseMySqlIntegrationTest" test
@@ -48,7 +48,7 @@ Remove-Item Env:DUCKSTORE_MYSQL_TEST, Env:TEST_DB_PASSWORD -ErrorAction Silently
 
 For Linux/macOS:
 ```bash
-export TEST_DB_USERNAME='root'
+export TEST_DB_USERNAME='your_mysql_username'
 export TEST_DB_PASSWORD='your_mysql_password'
 DUCKSTORE_MYSQL_TEST=true bash ./mvnw -Dtest=WarehouseMySqlIntegrationTest test
 unset TEST_DB_PASSWORD
