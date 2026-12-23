@@ -7,12 +7,34 @@ import {
 import InventoryIcon from '@mui/icons-material/Inventory2';
 import WidgetsIcon from '@mui/icons-material/Widgets';
 import AddIcon from '@mui/icons-material/Add';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 import DuckTable from '../components/DuckTable';
 import DuckFormDialog from '../components/DuckFormDialog';
 import DeleteConfirmDialog from '../components/DeleteConfirmDialog';
 
 import { getAllDucks, addDuck, updateDuck, deleteDuck } from '../api/duckApi';
+
+function InventoryMetric({ icon: Icon, label, value }) {
+    return (
+        <Paper variant="outlined" sx={{ flex: 1, p: 2, minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Box sx={{
+                    display: 'grid', placeItems: 'center', width: 48, height: 48, flexShrink: 0,
+                    borderRadius: 2, bgcolor: '#EDF2F7', color: 'primary.main'
+                }}>
+                    <Icon />
+                </Box>
+                <Box>
+                    <Typography variant="body2" color="text.secondary">{label}</Typography>
+                    <Typography variant="h5" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                        {value}
+                    </Typography>
+                </Box>
+            </Box>
+        </Paper>
+    );
+}
 
 export default function Warehouse() {
     const [ducks, setDucks] = useState([]);
@@ -103,49 +125,37 @@ export default function Warehouse() {
     const totalQuantity = ducks.reduce((total, duck) => total + duck.quantity, 0);
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
-
+        <Container maxWidth="lg" sx={{ py: { xs: 3, sm: 4 } }}>
             <Box sx={{
                 display: 'flex',
                 flexDirection: { xs: 'column', sm: 'row' },
                 justifyContent: 'space-between',
                 alignItems: { xs: 'stretch', sm: 'center' },
-                gap: 2
+                gap: 2,
+                mb: 3
             }}>
-                <Typography variant="h4" fontWeight={700} color="primary.main">
+                <Typography component="h1" variant="h4"
+                    sx={{ fontWeight: 700, color: 'primary.main', fontSize: { xs: '1.65rem', sm: '2rem' } }}>
                     Warehouse Inventory
                 </Typography>
 
-                <Button variant="contained" startIcon={<AddIcon />}
-                    onClick={handleAddClick}>
-                    Add Duck
-                </Button>
+                <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+                    <Button variant="outlined" startIcon={<RefreshIcon />}
+                        onClick={refreshInventory} disabled={loading}>
+                        Refresh
+                    </Button>
+                    <Button variant="contained" disableElevation startIcon={<AddIcon />}
+                        onClick={handleAddClick}>
+                        Add Duck
+                    </Button>
+                </Box>
             </Box>
 
-            <Typography color="text.secondary" sx={{ mt: 1, mb: 4 }}>
-                Manage duck stock, pricing and inventory availability.
-            </Typography>
-
-            <Stack direction={{ xs: 'column', sm: 'row' }}
-                spacing={3} sx={{ mb: 4 }}>
-
-                <Paper variant="outlined" sx={{ flex: 1, p: 3 }}>
-                    <InventoryIcon color="primary" />
-                    <Typography color="text.secondary">Active Products</Typography>
-
-                    <Typography variant="h4" fontWeight={700}>
-                        {loading || error ? '—' : ducks.length}
-                    </Typography>
-                </Paper>
-
-                <Paper variant="outlined" sx={{ flex: 1, p: 3 }}>
-                    <WidgetsIcon color="primary" />
-                    <Typography color="text.secondary">Total Stock</Typography>
-
-                    <Typography variant="h4" fontWeight={700}>
-                        {loading || error ? '—' : totalQuantity.toLocaleString('en-US')}
-                    </Typography>
-                </Paper>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+                <InventoryMetric icon={InventoryIcon} label="Active Duck Variants"
+                    value={loading || error ? '—' : ducks.length.toLocaleString('en-US')} />
+                <InventoryMetric icon={WidgetsIcon} label="Total Stock"
+                    value={loading || error ? '—' : totalQuantity.toLocaleString('en-US')} />
             </Stack>
 
             {error && (

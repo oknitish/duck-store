@@ -1,6 +1,6 @@
 import {
     Box, Paper, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, TableSortLabel, Stack, IconButton, Tooltip
+    TableHead, TableRow, TableSortLabel, IconButton, Tooltip
 } from '@mui/material';
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -26,10 +26,16 @@ export default function DuckTable({ ducks, direction, onSort, onEdit, onDelete }
         <TableContainer component={Paper} elevation={0}
             sx={{ border: '1px solid #E2E8F0' }}>
 
-            <Table aria-label="Duck inventory">
+            <Table aria-label="Duck inventory" size="small" sx={{
+                minWidth: 620,
+                '& .MuiTableCell-root': { px: 2, py: 1.25 },
+                '& .MuiTableCell-head': { fontWeight: 700, color: 'primary.main', whiteSpace: 'nowrap' },
+                '& .MuiTableCell-body': { fontVariantNumeric: 'tabular-nums' },
+                '& .MuiTableRow-root:last-of-type .MuiTableCell-body': { borderBottom: 0 }
+            }}>
                 <TableHead sx={{ backgroundColor: '#EDF2F7' }}>
                     <TableRow>
-                        <TableCell>ID</TableCell>
+                        <TableCell sx={{ width: 80 }}>ID</TableCell>
                         <TableCell>Color</TableCell>
                         <TableCell>Size</TableCell>
                         <TableCell align="right">Unit Price (USD)</TableCell>
@@ -40,7 +46,7 @@ export default function DuckTable({ ducks, direction, onSort, onEdit, onDelete }
                             </TableSortLabel>
                         </TableCell>
 
-                        <TableCell align="center">Actions</TableCell>
+                        <TableCell align="center" sx={{ width: 120 }}>Actions</TableCell>
                     </TableRow>
                 </TableHead>
 
@@ -50,15 +56,16 @@ export default function DuckTable({ ducks, direction, onSort, onEdit, onDelete }
                             <TableCell>{duck.id}</TableCell>
 
                             <TableCell>
-                                <Stack direction="row" alignItems="center" sx={{ gap: 1.5 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                                     <Box sx={{
-                                        width: 14,
-                                        height: 14,
+                                        width: 12,
+                                        height: 12,
+                                        flexShrink: 0,
                                         borderRadius: '50%',
                                         backgroundColor: colorMap[duck.color]
                                     }} />
                                     {duck.color}
-                                </Stack>
+                                </Box>
                             </TableCell>
 
                             <TableCell>{duck.size}</TableCell>
@@ -67,15 +74,15 @@ export default function DuckTable({ ducks, direction, onSort, onEdit, onDelete }
                                 {currencyFormatter.format(duck.price)}
                             </TableCell>
 
-                            <TableCell align="right">
+                            <TableCell align="right" sx={{ fontWeight: 600 }}>
                                 {duck.quantity.toLocaleString('en-US')}
                             </TableCell>
 
                             <TableCell align="center">
-                                <Stack direction="row" justifyContent="center" sx={{ gap: 1 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
 
                                     <Tooltip title="Edit Duck">
-                                        <IconButton color="primary"
+                                        <IconButton color="primary" size="small"
                                             aria-label={`Edit duck ${duck.id}`}
                                             onClick={() => onEdit(duck)}>
                                             <EditOutlinedIcon fontSize="small" />
@@ -83,14 +90,14 @@ export default function DuckTable({ ducks, direction, onSort, onEdit, onDelete }
                                     </Tooltip>
 
                                     <Tooltip title="Delete Duck">
-                                        <IconButton color="error"
+                                        <IconButton color="error" size="small"
                                             aria-label={`Delete duck ${duck.id}`}
                                             onClick={() => onDelete(duck)}>
                                             <DeleteOutlineIcon fontSize="small" />
                                         </IconButton>
                                     </Tooltip>
 
-                                </Stack>
+                                </Box>
                             </TableCell>
                         </TableRow>
                     ))}
