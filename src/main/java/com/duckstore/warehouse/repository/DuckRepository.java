@@ -39,5 +39,10 @@ public interface DuckRepository extends JpaRepository<Duck, Integer> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT d FROM Duck d WHERE d.id = :id AND d.deleted = false")
+	
 	Optional<Duck> findActiveForUpdate(@Param("id") Integer id);
+	Optional<Duck> findFirstByColorAndSizeAndDeletedFalseAndQuantityGreaterThanEqualOrderByPriceAscIdAsc(
+	        DuckColor color, DuckSize size, int quantity);
+
+	boolean existsByColorAndSizeAndDeletedFalse(DuckColor color, DuckSize size);
 }
