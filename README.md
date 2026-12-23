@@ -2,6 +2,12 @@
 
 A warehouse inventory UI and a backend-only order pricing API. Java 21, Spring Boot, MySQL and React with Material UI. The backend uses warehouse, store and common packages in a single application.
 
+\## Warehouse Inventory
+
+
+
+!\[Warehouse Inventory](docs/warehouse-inventory.png)
+
 ## Local setup
 
 Clone the repository and navigate to the project root containing `pom.xml`.
@@ -16,30 +22,30 @@ Prerequisites: JDK 21, MySQL 8.0.16+ (InnoDB, strict SQL mode), Node.js 22 (22.1
 1. Create an empty database using your MySQL client:
 
 ```sql
-   CREATE DATABASE IF NOT EXISTS duck\_store;
+   CREATE DATABASE IF NOT EXISTS duck\\\_store;
    ```
 
-   Use an existing local MySQL user with permission to create and validate the table and read/write its data. Set your own credentials; do not commit them.
+Use an existing local MySQL user with permission to create and validate the table and read/write its data. Set your own credentials; do not commit them.
 
 2. From the repository root, start the backend:
 
    PowerShell:
 
 ```powershell
-   $env:DB\_USERNAME="your\_mysql\_username"
-   $env:DB\_PASSWORD="your\_mysql\_password"
-   .\\mvnw.cmd spring-boot:run
+   $env:DB\\\_USERNAME="your\\\_mysql\\\_username"
+   $env:DB\\\_PASSWORD="your\\\_mysql\\\_password"
+   .\\\\mvnw.cmd spring-boot:run
    ```
 
-   Bash:
+Bash:
 
 ```bash
-   export DB\_USERNAME='your\_mysql\_username'
-   export DB\_PASSWORD='your\_mysql\_password'
+   export DB\\\_USERNAME='your\\\_mysql\\\_username'
+   export DB\\\_PASSWORD='your\\\_mysql\\\_password'
    bash ./mvnw spring-boot:run
    ```
 
-   Optional: set DB\_URL to your JDBC URL (default: jdbc:mysql://localhost:3306/duck\_store). Backend port: 8081. Schema initialization creates the ducks table; Hibernate validates it. Use a fresh database for the initial setup; CREATE TABLE IF NOT EXISTS does not migrate an older schema.
+Optional: set DB\_URL to your JDBC URL (default: jdbc:mysql://localhost:3306/duck\_store). Backend port: 8081. Schema initialization creates the ducks table; Hibernate validates it. Use a fresh database for the initial setup; CREATE TABLE IF NOT EXISTS does not migrate an older schema.
 
 3. In another terminal, start the warehouse frontend:
 
@@ -49,7 +55,7 @@ Prerequisites: JDK 21, MySQL 8.0.16+ (InnoDB, strict SQL mode), Node.js 22 (22.1
    npm run dev
    ```
 
-   Open http://localhost:5173. Vite proxies /api to port 8081 by default. Keep the default backend port unless you also change the proxy target.
+Open http://localhost:5173. Vite proxies /api to port 8081 by default. Keep the default backend port unless you also change the proxy target.
 
 ## API
 
@@ -94,12 +100,12 @@ Expected total on a fresh inventory containing only that matching record: USD 23
 Run the unit and service tests from the repository root; they do not require MySQL:
 
 ```powershell
-.\\mvnw.cmd clean test
+.\\\\mvnw.cmd clean test
 ```
 
 On Linux/macOS, use `bash ./mvnw clean test`.
 
-The suite covers all packaging and protection combinations, pricing rules and discount boundaries, warehouse operations, request validation, error handling, multiple-price selection, logical deletion, duplicate prevention and concurrent inventory additions. The real MySQL integration tests are opt-in and use an isolated `duck\_store\_test` database.
+The suite covers all packaging and protection combinations, pricing rules and discount boundaries, warehouse operations, request validation, error handling, multiple-price selection, logical deletion, duplicate prevention and concurrent inventory additions. The real MySQL integration tests are opt-in and use an isolated `duck\\\_store\\\_test` database.
 
 ### Verified test results
 
