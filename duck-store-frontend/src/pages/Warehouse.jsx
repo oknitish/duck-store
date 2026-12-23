@@ -149,7 +149,8 @@ export default function Warehouse() {
             </Stack>
 
             {error && (
-                <Alert severity="error" sx={{ mb: 3 }}>
+                <Alert severity="error" sx={{ mb: 3 }}
+                    action={<Button color="inherit" size="small" onClick={refreshInventory}>Retry</Button>}>
                     {error}
                 </Alert>
             )}

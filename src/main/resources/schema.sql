@@ -1,5 +1,3 @@
-#USE duck_store;
-
 CREATE TABLE IF NOT EXISTS ducks (
     id INT AUTO_INCREMENT PRIMARY KEY,
     color VARCHAR(10) NOT NULL,

@@ -65,7 +65,9 @@ export default function DuckFormDialog({ duck, onClose, onSave }) {
             const status = err.response?.status;
 
             if (status === 409) {
-                setError('An active duck with this color, size and price already exists.');
+                setError(err.response?.data?.message || (isEdit
+                    ? 'An active duck with this color, size and price already exists.'
+                    : 'Addition conflicts with inventory constraints.'));
             } else if (status === 404 && isEdit) {
                 setError('This duck is no longer available.');
             } else {
@@ -78,8 +80,9 @@ export default function DuckFormDialog({ duck, onClose, onSave }) {
     };
 
     return (
-        <Dialog open onClose={saving ? undefined : onClose} fullWidth maxWidth="xs">
-            <DialogTitle sx={{ fontWeight: 700 }}>
+        <Dialog open onClose={saving ? undefined : onClose} fullWidth maxWidth="xs"
+            aria-labelledby="duck-form-title">
+            <DialogTitle id="duck-form-title" sx={{ fontWeight: 700 }}>
                 {isEdit ? 'Edit Duck' : 'Add Duck'}
             </DialogTitle>
 

@@ -7,6 +7,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.duckstore.store.dto.OrderPricingRequest;
 import com.duckstore.store.dto.OrderPricingResponse;
+import com.duckstore.store.packaging.Packaging;
+import com.duckstore.store.packaging.PackagingFactory;
 import com.duckstore.warehouse.entity.Duck;
 import com.duckstore.warehouse.repository.DuckRepository;
 
@@ -20,6 +22,7 @@ public class OrderPricingService {
 
 	private final DuckRepository duckRepository;
 	private final PricingCalculator pricingCalculator;
+	private final PackagingFactory packagingFactory;
 
 	@Transactional(readOnly = true)
 	public OrderPricingResponse calculateOrderPrice(OrderPricingRequest request) {
@@ -32,7 +35,8 @@ public class OrderPricingService {
 						request.size(), request.quantity())
 				.orElseThrow(() -> handleUnavailableDuck(request));
 
-		OrderPricingResponse response = pricingCalculator.calculate(request, duck.getPrice());
+		Packaging packaging = packagingFactory.create(request.size(), request.shippingMode());
+		OrderPricingResponse response = pricingCalculator.calculate(request, duck.getPrice(), packaging);
 
 		log.info("Order pricing calculated: duckId={}, totalPrice={}, currency={}", duck.getId(), response.totalPrice(),
 				response.currency());

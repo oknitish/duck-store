@@ -27,8 +27,13 @@ public class DuckService {
 	@Transactional
 	public DuckResponse addDuck(AddDuckRequest request) {
 		log.info("Adding duck: color={}, size={}, quantity={}", request.color(), request.size(), request.quantity());
-		duckRepository.addOrMergeDuck(request.color().name(), request.size().name(), request.price(),
-				request.quantity());
+		try {
+			duckRepository.addOrMergeDuck(request.color().name(), request.size().name(), request.price(),
+					request.quantity());
+		} catch (DataIntegrityViolationException ex) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Addition conflicts with inventory constraints", ex);
+		}
 		Duck duck = duckRepository
 				.findByColorAndSizeAndPriceAndDeletedFalse(request.color(), request.size(), request.price())
 				.orElseThrow(() -> new IllegalStateException("Saved duck record not found"));

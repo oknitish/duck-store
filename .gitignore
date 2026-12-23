@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+duck-store-review.zip
